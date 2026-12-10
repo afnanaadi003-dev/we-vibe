@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeVibe — 500 Channels Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        yt: {
+                            black: '#0f0f0f',
+                            darkSurface: '#272727',
+                            darkHover: '#3f3f3f',
+                            lightSurface: '#f2f2f2',
+                            lightHover: '#e5e5e5',
+                            red: '#ff0000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbars for Sidebar & Horizontal Pills */
+        .yt-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        .yt-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .yt-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(136, 136, 136, 0.35);
+            border-radius: 9999px;
+        }
+        .yt-scrollbar:hover::-webkit-scrollbar-thumb {
+            background: rgba(136, 136, 136, 0.65);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle pulsing animation for Live indicators */
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.15); }
+        }
+        .animate-live {
+            animation: pulse-live 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-white text-zinc-900 dark:bg-yt-black dark:text-zinc-100 antialiased selection:bg-red-600 selection:text-white overflow-x-hidden">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="fixed top-0 left-0 right-0 h-14 bg-white/95 dark:bg-yt-black/95 backdrop-blur-md z-40 px-3 sm:px-4 flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800/80">
+        
+        <!-- Left: Hamburger Menu + YouTube Logo -->
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+            <button id="sidebar-toggle-btn" title="Toggle Navigation" class="p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-yt-darkSurface transition-colors">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <button id="logo-home-btn" class="flex items-center gap-1.5 group focus:outline-none" title="YouTube Home">
+                <div class="w-8 h-6 bg-yt-red rounded-lg flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-3.5 h-3.5 text-white fill-current ml-0.5" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                </div>
+                <span class="font-bold text-lg sm:text-xl tracking-tighter flex items-baseline">
+                    YouTube<sup class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 ml-0.5">500</sup>
+                </span>
+            </button>
+        </div>
+
+        <!-- Center: Search Bar + Voice Search -->
+        <div class="flex items-center flex-1 max-w-2xl mx-2 sm:mx-6">
+            <div class="flex items-center flex-1">
+                <div class="relative flex items-center flex-1">
+                    <span class="absolute left-3.5 text-zinc-400 pointer-events-none hidden sm:block">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        id="global-search-input" 
+                        placeholder="Search videos or across 500 channels..." 
+                        class="w-full h-10 pl-4 sm:pl-10 pr-9 rounded-l-full bg-zinc-100 dark:bg-[#121212] border border-zinc-300 dark:border-zinc-700 focus:border-blue-500 dark:focus:border-blue-500 focus:outline-none text-sm transition-colors"
+                    >
+                    <button id="clear-global-search" class="hidden absolute right-2.5 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-white rounded-full">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <button id="global-search-btn" title="Search" class="h-10 px-4 sm:px-5 bg-zinc-200/80 dark:bg-yt-darkSurface border border-l-0 border-zinc-300 dark:border-zinc-700 rounded-r-full hover:bg-zinc-300 dark:hover:bg-yt-darkHover transition-colors flex items-center justify-center">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <button id="voice-search-btn" title="Search with your voice" class="hidden sm:flex ml-3 w-10 h-10 rounded-full bg-zinc-100 dark:bg-yt-darkSurface hover:bg-zinc-200 dark:hover:bg-yt-darkHover items-center justify-center shrink-0 transition-colors">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Right: Theme Toggle, Create, Notifications, Profile Avatar -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button id="theme-toggle-btn" title="Toggle Dark/Light Mode" class="p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-yt-darkSurface transition-colors">
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-zinc-700"></i>
+            </button>
+            <button id="create-video-btn" title="Create Video" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-yt-darkSurface hover:bg-zinc-200 dark:hover:bg-yt-darkHover text-sm font-medium transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Create</span>
+            </button>
+            <button id="notifications-btn" title="Notifications" class="relative p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-yt-darkSurface transition-colors">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-yt-red rounded-full"></span>
+            </button>
+            <button id="user-profile-btn" title="Your Channel" class="ml-1 w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center shadow-sm hover:ring-2 ring-red-500/50 transition-all">
+                YT
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Backdrop for Sidebar Drawer -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+    <!-- ==================== LEFT SIDEBAR (500 CHANNELS) ==================== -->
+    <aside id="left-sidebar" class="fixed top-14 left-0 bottom-0 w-64 sm:w-68 bg-white dark:bg-yt-black border-r border-zinc-200/70 dark:border-zinc-800/80 z-30 flex flex-col transition-transform duration-200 ease-out -translate-x-full lg:translate-x-0">
+        
+        <!-- Primary Navigation Links -->
+        <div class="p-2.5 border-b border-zinc-200 dark:border-zinc-800 space-y-0.5 shrink-0">
+            <button data-nav="home" class="nav-main-btn w-full flex items-center gap-4 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-yt-darkSurface font-medium text-sm transition-colors">
+                <i data-lucide="home" class="w-5 h-5 text-red-600 dark:text-white"></i>
+                <span>Home</span>
+            </button>
+            <button data-nav="shorts" class="nav-main-btn w-full flex items-center gap-4 px-3 py-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-yt-darkSurface font-medium text-sm transition-colors">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+                <span>Trending & Shorts</span>
+            </button>
+            <button data-nav="subscriptions" class="nav-main-btn w-full flex items-center gap-4 px-3 py-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-yt-darkSurface font-medium text-sm transition-colors">
+                <i data-lucide="tv" class="w-5 h-5"></i>
+                <span>All 500 Subscriptions</span>
+            </button>
+        </div>
+
+        <!-- 500 Channels Header + Instant Filter Input -->
+        <div class="px-3 pt-3 pb-2 shrink-0 bg-white dark:bg-yt-black">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                    <span>Channels</span>
+                    <span id="sidebar-channel-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-red-600/15 text-red-600 dark:text-red-400 font-bold">500</span>
+                </span>
+                <button id="reset-channel-filter" class="hidden text-[11px] text-blue-500 hover:underline font-medium">
+                    Show All
+                </button>
+            </div>
+            <div class="relative">
+                <i data-lucide="filter" class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input 
+                    type="text" 
+                    id="channel-search-input" 
+                    placeholder="Filter 500 channels..." 
+                    class="w-full h-8 pl-8 pr-7 text-xs rounded-lg bg-zinc-100 dark:bg-yt-darkSurface border border-transparent focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none transition-colors"
+                >
+                <button id="clear-channel-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-white">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable 500 Channels List -->
+        <div id="channels-list-container" class="flex-1 overflow-y-auto yt-scrollbar px-2 pb-6 space-y-0.5">
+            <!-- Dynamically populated with 500 channels -->
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main id="main-wrapper" class="pt-14 lg:pl-64 min-h-screen transition-all duration-200">
+        
+        <!-- VIEW 1: HOME / FEED DISCOVERY VIEW -->
+        <div id="feed-view" class="pb-12">
+            <!-- Sticky Category Filter Pills Bar -->
+            <div class="sticky top-14 z-20 bg-white/95 dark:bg-yt-black/95 backdrop-blur-md px-4 py-3 border-b border-zinc-200/50 dark:border-zinc-800/60 flex items-center gap-2 overflow-x-auto no-scrollbar" id="category-pills-container">
+                <!-- Category pills generated dynamically -->
+            </div>
+
+            <!-- Active Channel / Search Filter Banner (shown when filtering by channel or search) -->
+            <div id="active-filter-banner" class="hidden mx-4 mt-4 p-3.5 rounded-2xl bg-zinc-100 dark:bg-yt-darkSurface border border-zinc-200 dark:border-zinc-700/70 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3" id="active-filter-info">
+                    <!-- Dynamic channel badge / search info -->
+                </div>
+                <button id="clear-all-filters-btn" class="px-3.5 py-1.5 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Reset Feed</span>
+                </button>
+            </div>
+
+            <!-- Video Suggestion Grid -->
+            <div id="video-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
+                <!-- Video cards populated dynamically -->
+            </div>
+
+            <!-- Empty State when no videos match -->
+            <div id="empty-feed-state" class="hidden py-20 px-4 text-center max-w-md mx-auto">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-zinc-100 dark:bg-yt-darkSurface flex items-center justify-center text-zinc-400">
+                    <i data-lucide="video-off" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-1">No videos found</h3>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">We couldn't find any videos matching your current search or channel filter.</p>
+                <button onclick="resetAllFilters()" class="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors">
+                    Back to All Suggestions
+                </button>
+            </div>
+
+            <!-- Load More Button -->
+            <div id="load-more-wrapper" class="mt-6 flex justify-center">
+                <button id="load-more-btn" class="px-6 py-2.5 rounded-full bg-zinc-100 dark:bg-yt-darkSurface hover:bg-zinc-200 dark:hover:bg-yt-darkHover text-sm font-semibold transition-colors flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-red-500"></i>
+                    <span>Load More Suggestions from 500 Channels</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 2: DEDICATED WATCH VIEW (INTERACTIVE VIDEO PLAYER + UP NEXT) -->
+        <div id="watch-view" class="hidden p-4 lg:px-6 max-w-[1750px] mx-auto pb-16">
+            <!-- Back to Feed Breadcrumb -->
+            <div class="mb-3 flex items-center justify-between">
+                <button id="back-to-feed-btn" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-yt-darkSurface hover:bg-zinc-200 dark:hover:bg-yt-darkHover text-xs font-semibold transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Back to Video Suggestions</span>
+                </button>
+                <span id="watch-channel-rank" class="text-xs text-zinc-500 dark:text-zinc-400 font-medium"></span>
+            </div>
+
+            <div id="watch-layout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Primary Column: Custom Interactive Canvas Video Player + Details + Comments -->
+                <div id="watch-primary-col" class="lg:col-span-8 space-y-4">
+                    
+                    <!-- Interactive Video Player Container -->
+                    <div id="player-container" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-xl group select-none border border-zinc-800">
+                        <canvas id="video-canvas" class="w-full h-full block cursor-pointer"></canvas>
+                        
+                        <!-- Center Play/Pause Overlay Flash -->
+                        <div id="player-center-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-200">
+                            <div class="w-16 h-16 rounded-full bg-black/65 text-white flex items-center justify-center backdrop-blur-xs">
+                                <i id="center-overlay-icon" data-lucide="play" class="w-8 h-8 fill-current"></i>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Controls Overlay -->
+                        <div id="player-controls" class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-8 pb-3 px-4 transition-opacity duration-200">
+                            <!-- Progress Scrubber -->
+                            <div id="progress-bar-container" class="w-full h-1.5 hover:h-2.5 bg-white/30 rounded-full cursor-pointer mb-3 transition-all relative group/bar">
+                                <div id="progress-bar-fill" class="h-full bg-yt-red rounded-full relative" style="width: 0%;">
+                                    <span class="w-3.5 h-3.5 bg-yt-red rounded-full absolute right-0 top-1/2 -translate-y-1/2 scale-0 group-hover/bar:scale-100 transition-transform shadow"></span>
+                                </div>
+                            </div>
+
+                            <!-- Control Buttons Row -->
+                            <div class="flex items-center justify-between text-white">
+                                <div class="flex items-center gap-3 sm:gap-4">
+                                    <button id="player-play-btn" class="hover:text-red-400 transition-colors" title="Play/Pause (Space)">
+                                        <i data-lucide="pause" class="w-5 h-5 fill-current"></i>
+                                    </button>
+                                    <button id="player-next-btn" class="hover:text-red-400 transition-colors" title="Next Suggested Video">
+                                        <i data-lucide="skip-forward" class="w-5 h-5 fill-current"></i>
+                                    </button>
+                                    <div class="flex items-center gap-2 group/vol">
+                                        <button id="player-mute-btn" class="hover:text-red-400 transition-colors" title="Mute/Unmute">
+                                            <i data-lucide="volume-2" class="w-5 h-5"></i>
+                                        </button>
+                                        <input id="player-volume-slider" type="range" min="0" max="100" value="80" class="w-16 sm:w-20 accent-red-600 h-1 bg-white/30 rounded-lg cursor-pointer">
+                                    </div>
+                                    <span id="player-time-display" class="text-xs font-mono text-zinc-200">0:00 / 12:45</span>
+                                </div>
+
+                                <div class="flex items-center gap-3">
+                                    <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-red-600 rounded text-white">HD 60FPS</span>
+                                    <button id="player-theater-btn" class="hidden lg:block hover:text-red-400 transition-colors" title="Theater Mode">
+                                        <i data-lucide="rectangle-horizontal" class="w-5 h-5"></i>
+                                    </button>
+                                    <button id="player-fullscreen-btn" class="hover:text-red-400 transition-colors" title="Fullscreen">
+                                        <i data-lucide="maximize" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Video Title -->
+                    <h1 id="watch-video-title" class="text-lg sm:text-xl font-bold leading-snug">
+                        Video Title Placeholder
+                    </h1>
+
+                    <!-- Channel Info & Action Pills Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-zinc-200 dark:border-zinc-800">
+                        <!-- Channel Avatar + Name + Subscribe -->
+                        <div class="flex items-center gap-3">
+                            <div id="watch-channel-avatar" class="w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-white shadow-sm cursor-pointer"></div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h3 id="watch-channel-name" class="font-bold text-sm sm:text-base truncate cursor-pointer hover:underline">Channel Name</h3>
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
+                                </div>
+                                <p id="watch-channel-subs" class="text-xs text-zinc-500 dark:text-zinc-400">1.24M subscribers</p>
+                            </div>
+                            <button id="watch-subscribe-btn" class="ml-2 px-4 py-2 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black text-xs sm:text-sm font-semibold hover:opacity-90 transition-all">
+                                Subscribe
+                            </button>
+                        </div>
+
+                        <!-- Like / Dislike / Share / Save -->
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                            <div class="flex items-center bg-zinc-100 dark:bg-yt-darkSurface rounded-full overflow-hidden">
+                                <button id="watch-like-btn" class="flex items-center gap-1.5 px-3.5 py-2 hover:bg-zinc-200 dark:hover:bg-yt-darkHover text-xs sm:text-sm font-medium transition-colors border-r border-zinc-300 dark:border-zinc-700">
+                                    <i data-lucide="thumbs-up" class="w-4 h-4"></i>
+                                    <span id="watch-like-count">24K</span>
+                                </button>
+                                <button id="watch-dislike-btn" class="px-3 py-2 hover:bg-zinc-200 dark:hover:bg-yt-darkHover transition-colors" title="Dislike">
+                                    <i data-lucide="thumbs-down" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <button id="watch-share-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-100 dark:bg-yt-darkSurface hover:bg-zinc-200 dark:hover:bg-yt-darkHover text-xs sm:text-sm font-medium transition-colors">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                                <span>Share</span>
+                            </button>
+                            <button id="watch-filter-channel-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-100 dark:bg-yt-darkSurface hover:bg-zinc-200 dark:hover:bg-yt-darkHover text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">
+                                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                                <span>More from Channel</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Video Description Box -->
+                    <div class="p-3.5 rounded-2xl bg-zinc-100 dark:bg-yt-darkSurface text-sm space-y-2">
+                        <div class="flex flex-wrap items-center gap-2 font-semibold text-xs sm:text-sm">
+                            <span id="watch-views-text">482K views</span>
+                            <span>•</span>
+                            <span id="watch-date-text">3 days ago</span>
+                            <span id="watch-category-tag" class="px-2 py-0.5 rounded-md bg-zinc-200 dark:bg-zinc-700 text-xs font-medium">#Tech</span>
+                        </div>
+                        <p id="watch-description-text" class="text-zinc-700 dark:text-zinc-300 leading-relaxed text-xs sm:text-sm">
+                            Welcome back to the channel! In today's deep-dive presentation, we explore key insights, visual breakdowns, and exclusive analysis crafted for our community across the 500-channel network.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Comments Section -->
+                    <div class="pt-3 space-y-4">
+                        <div class="flex items-center gap-4">
+                            <h3 id="comments-count-header" class="font-bold text-base">3 Comments</h3>
+                        </div>
+
+                        <!-- Add Comment Input -->
+                        <form id="add-comment-form" class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                YT
+                            </div>
+                            <div class="flex-1">
+                                <input 
+                                    type="text" 
+                                    id="new-comment-input" 
+                                    placeholder="Add a public comment..." 
+                                    class="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-white py-1.5 text-sm focus:outline-none transition-colors"
+                                >
+                                <div class="flex justify-end gap-2 mt-2">
+                                    <button type="submit" class="px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+                                        Comment
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Comments List -->
+                        <div id="comments-list" class="space-y-4 pt-2">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Column: Right-Hand "Up Next / Video Suggestions" Sidebar -->
+                <div id="watch-secondary-col" class="lg:col-span-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Up Next Suggestions</h3>
+                        <span class="text-xs text-zinc-400">Autoplay Ready</span>
+                    </div>
+                    <div id="up-next-list" class="space-y-3">
+                        <!-- Suggested videos populated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Non-Blocking Toast Notification Banner -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+        <i data-lucide="info" class="w-4 h-4 text-red-500 shrink-0"></i>
+        <span id="toast-message">Notification message</span>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        /**
+         * 1. PROCEDURAL DATA ENGINE (500 CHANNELS & RICH VIDEO CATALOG)
+         */
+        const CATEGORIES = [
+            "All", "Philosophy", "Tech", "Documentaries", "Coding", 
+            "Gaming", "Music", "History", "Science", "News", "Live", "Cinema"
+        ];
+
+        const CHANNEL_PREFIXES = [
+            "Quantum", "Stoic", "Apex", "Nova", "Chrono", "Nebula", "Pixel", "Echo", "Atlas", "Vortex",
+            "Cyber", "Deep", "Hyper", "Terra", "Solar", "Lunar", "Aether", "Synth", "Prism", "Zenith",
+            "Nordic", "Velvet", "Crimson", "Cobalt", "Emerald", "Obsidian", "Golden", "Silver", "Iron", "Neon",
+            "Silent", "Infinite", "Modern", "Ancient", "Future", "Digital", "Analog", "Cosmic", "Urban", "Wild",
+            "Prime", "Alpha", "Omega", "Delta", "Sigma", "Vector", "Matrix", "Binary", "Logic", "Mind"
+        ];
+
+        const CHANNEL_NOUNS = [
+            "Chronicles", "Labs", "Studio", "Academy", "Archive", "Network", "Explorers", "Minds", "Forge", "Pulse",
+            "Horizon", "Collective", "Insights", "Vault", "Frontier", "Spectrum", " Odyssey", "Craft", "Systems", "World",
+            "Digest", "Weekly", "Decoded", "Unveiled", "Theory", "Cinema", "Beats", "Gameplay", "Expedition", "Report",
+            "Hub", "Central", "Channel", "TV", "Media", "Productions", "Works", "Workshop", "Journal", "Review"
+        ];
+
+        const TITLE_TEMPLATES = {
+            "Philosophy": [
+                "Why Marcus Aurelius Still Matters in a Hyper-Connected World",
+                "The Hidden Paradox of Choice and Modern Happiness",
+                "Nietzsche vs Camus: Finding Meaning in the Absurd",
+                "How Stoicism Rewires Your Response to Chaos",
+                "The Simulation Hypothesis: A Deep Philosophical Breakdown"
+            ],
+            "Tech": [
+                "Inside the Next Generation of Solid-State Quantum Processors",
+                "Why Minimalist Hardware is Taking Over Desk Setups in 2026",
+                "The Engineering Miracle Behind Reusable Orbital Boosters",
+                "We Tested 12 Neural Interfaces — Here is What Actually Works",
+                "How Optical Computing Will End the Silicon Bottleneck"
+            ],
+            "Documentaries": [
+                "The Forgotten Cities Hidden Beneath the Amazon Canopy",
+                "Life Inside the World's Most Isolated Arctic Research Station",
+                "How One Island Nation Powered Itself 100% with Geothermal Energy",
+                "The Deepest Ocean Trenches: Creatures That Defy Biology",
+                "Chasing Supercells: 48 Hours with Storm Meteorologists"
+            ],
+            "Coding": [
+                "Building a High-Performance Game Engine from Scratch in Rust",
+                "System Design Masterclass: Scaling to 100 Million Concurrent Users",
+                "10 CSS & Tailwind Architecture Patterns Senior Engineers Use",
+                "Writing a Neural Network Without Any External Libraries",
+                "Why Every Developer Should Understand Compilers"
+            ],
+            "Gaming": [
+                "Beating the Impossible Boss Without Taking a Single Hit",
+                "How Procedural Worlds Changed Open-World Game Design Forever",
+                "The 15-Year Speedrun History of a Legendary Classic",
+                "Exploring Abandoned Multiplayer Servers 10 Years Later",
+                "Designing Atmospheric Horror Using Only Sound and Lighting"
+            ],
+            "Music": [
+                "Midnight Lo-Fi Synthwave Mix for Deep Coding & Focus",
+                "How Hans Zimmer Builds Tension Using a Single Note",
+                "24-Hour Ambient Space Soundscapes for Studying",
+                "Deconstructing the Greatest Jazz Basslines of All Time",
+                "Live Modular Synthesizer Session on a Mountain Summit"
+            ],
+            "History": [
+                "The Bronze Age Collapse: How Civilizations Vanished Overnight",
+                "Inside the Library of Alexandria: Myth vs Archaeological Reality",
+                "The Incredible Logistics of the Ancient Silk Road",
+                "How a Single Map Changed the Age of Exploration",
+                "The Lost Art of Roman Self-Healing Concrete"
+            ],
+            "Science": [
+                "What Happens Inside a Neutron Star When Two Collide?",
+                "CRISPR & Beyond: The Next Decade of Programmable Medicine",
+                "Why Time Moves Slower Near Massive Gravitational Wells",
+                "How Tardigrades Survive the Vacuum of Outer Space",
+                "Fusion Ignition Explained: Star Power on Earth"
+            ],
+            "News": [
+                "Global Clean Energy Milestone Surpasses All Forecasts This Quarter",
+                "Breaking Down the New International Deep-Sea Treaty",
+                "Major Breakthrough Announced in Room-Temperature Sensors",
+                "Weekly Global Tech & Science Roundup in 12 Minutes",
+                "How Cities Are Redesigning Transit for Zero Emissions"
+            ],
+            "Live": [
+                "LIVE: 24/7 Earth View from Low Orbit Telemetry Feed",
+                "LIVE: Tokyo Rainy Night Walk — Binaural City Ambience",
+                "LIVE: Deep Space Radio Telescope Signal Monitoring",
+                "LIVE: Chill Beats to Code, Read & Relax To",
+                "LIVE: Global Wildlife Waterhole Cam in 4K"
+            ],
+            "Cinema": [
+                "How Roger Deakins Uses Natural Light to Tell a Story",
+                "The Lost Art of Practical Effects in Modern Sci-Fi Cinema",
+                "Why Aspect Ratios Subconsciously Control Your Emotions",
+                "Breaking Down the Greatest Single-Take Action Sequences",
+                "Color Grading Secrets That Give Films Their Iconic Mood"
+            ]
+        };
+
+        const THUMB_GRADIENTS = [
+            ["#ff0844", "#ffb199"],
+            ["#00c6ff", "#0072ff"],
+            ["#f7971e", "#ffd200"],
+            ["#8e2de2", "#4a00e0"],
+            ["#11998e", "#38ef7d"],
+            ["#fc466b", "#3f5efb"],
+            ["#ee0979", "#ff6a00"],
+            ["#0f2027", "#2c5364"],
+            ["#654ea3", "#eaafc8"],
+            ["#1a2a6c", "#b21f1f"]
+        ];
+
+        // Deterministic PRNG helper so 500 channels are rich & consistent
+        function seededRandom(seed) {
+            let x = Math.sin(seed + 1) * 10000;
+            return x - Math.floor(x);
+        }
+
+        // Generate 500 distinct channels
+        const CHANNELS = [];
+        const usedNames = new Set();
+
+        for (let i = 1; i <= 500; i++) {
+            const pIdx = (i * 7 + Math.floor(seededRandom(i) * 13)) % CHANNEL_PREFIXES.length;
+            const nIdx = (i * 11 + Math.floor(seededRandom(i + 50) * 17)) % CHANNEL_NOUNS.length;
+            let baseName = `${CHANNEL_PREFIXES[pIdx]} ${CHANNEL_NOUNS[nIdx].trim()}`;
+            
+            if (usedNames.has(baseName)) {
+                baseName = `${baseName} ${i}`;
+            }
+            usedNames.add(baseName);
+
+            const catIndex = (i % (CATEGORIES.length - 1)) + 1;
+            const primaryCategory = CATEGORIES[catIndex];
+            const hue1 = (i * 137.508) % 360;
+            const hue2 = (hue1 + 45) % 360;
+            const isLive = i % 19 === 0;
+            const hasNewVideo = !isLive && (i % 3 === 0);
+            const subsNum = (seededRandom(i * 3) * 4.8 + 0.05).toFixed(2);
+
+            CHANNELS.push({
+                id: `ch-${i}`,
+                number: i,
+                name: baseName,
+                handle: `@${baseName.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+                initials: baseName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase(),
+                avatarBg: `linear-gradient(135deg, hsl(${hue1}, 78%, 48%), hsl(${hue2}, 82%, 42%))`,
+                hue: hue1,
+                category: primaryCategory,
+                isLive,
+                hasNewVideo,
+                subscribed: i <= 35, // First 35 actively subscribed, all 500 listed
+                subscribers: `${subsNum}M subscribers`
+            });
+        }
+
+        // Generate 600 Videos distributed across all 500 channels (every channel gets at least 1 video!)
+        const VIDEOS = [];
+        const TIME_AGOS = ["2 hours ago", "5 hours ago", "1 day ago", "2 days ago", "4 days ago", "1 week ago", "2 weeks ago", "1 month ago", "3 months ago"];
+
+        for (let v = 0; v < 600; v++) {
+            const channel = CHANNELS[v % 500];
+            const category = v < 500 ? channel.category : CATEGORIES[(v % (CATEGORIES.length - 1)) + 1];
+            const templates = TITLE_TEMPLATES[category] || TITLE_TEMPLATES["Tech"];
+            const baseTitle = templates[v % templates.length];
+            const title = v >= 500 ? `${baseTitle} (Part ${Math.floor(v / 100)})` : baseTitle;
+            
+            const grad = THUMB_GRADIENTS[v % THUMB_GRADIENTS.length];
+            const mins = Math.floor(seededRandom(v + 99) * 42) + 3;
+            const secs = String(Math.floor(seededRandom(v + 199) * 60)).padStart(2, '0');
+            const isLiveVideo = channel.isLive && v < 500;
+            const viewsVal = Math.floor(seededRandom(v + 300) * 950) + 12;
+            const viewsStr = v % 4 === 0 ? `${(viewsVal / 100).toFixed(1)}M views` : `${viewsVal}K views`;
+            const likesVal = Math.floor(viewsVal * 0.06) + 1;
+
+            VIDEOS.push({
+                id: `vid-${v + 1}`,
+                channelId: channel.id,
+                channelName: channel.name,
+                channelInitials: channel.initials,
+                channelAvatarBg: channel.avatarBg,
+                channelSubs: channel.subscribers,
+                channelNumber: channel.number,
+                title,
+                category,
+                views: isLiveVideo ? `${(viewsVal % 45) + 2}.${v % 9}K watching` : viewsStr,
+                uploadedAt: isLiveVideo ? "Streaming Live" : TIME_AGOS[v % TIME_AGOS.length],
+                duration: isLiveVideo ? "LIVE" : `${mins}:${secs}`,
+                durationSeconds: mins * 60 + parseInt(secs, 10),
+                isLive: isLiveVideo,
+                gradient: grad,
+                patternType: v % 4, // 0: geometric waves, 1: orbital rings, 2: equalizer bars, 3: grid matrix
+                likes: `${likesVal}K`,
+                comments: [
+                    { author: "Alex Rivera", avatar: "AR", time: "1 hour ago", text: `Been following ${channel.name} (#${channel.number}) since early days — unmatched quality!` },
+                    { author: "Elena Vance", avatar: "EV", time: "3 hours ago", text: "The visual clarity and pacing in this breakdown made complex concepts click immediately." },
+                    { author: "Marcus Chen", avatar: "MC", time: "5 hours ago", text: "Bookmarking this for later. Easily one of the best uploads in the 500-channel feed today." }
+                ]
+            });
+        }
+
+        // Shuffle initial display order slightly while keeping deterministic access
+        const SHUFFLED_VIDEOS = [...VIDEOS].sort((a, b) => seededRandom(parseInt(a.id.split('-')[1])) - 0.5);
+
+        /**
+         * 2. APPLICATION STATE
+         */
+        const state = {
+            selectedCategory: "All",
+            selectedChannelId: null,
+            globalSearchQuery: "",
+            channelSidebarQuery: "",
+            visibleFeedCount: 24,
+            currentWatchVideo: null,
+            isTheaterMode: false,
+            player: {
+                isPlaying: true,
+                progress: 0.18,
+                volume: 0.8,
+                isMuted: false,
+                animFrameId: null,
+                tick: 0
+            }
+        };
+
+        /**
+         * 3. DOM REFERENCES
+         */
+        const DOM = {
+            sidebar: document.getElementById('left-sidebar'),
+            sidebarBackdrop: document.getElementById('sidebar-backdrop'),
+            sidebarToggleBtn: document.getElementById('sidebar-toggle-btn'),
+            channelsContainer: document.getElementById('channels-list-container'),
+            channelSearchInput: document.getElementById('channel-search-input'),
+            clearChannelSearchBtn: document.getElementById('clear-channel-search'),
+            resetChannelFilterBtn: document.getElementById('reset-channel-filter'),
+            sidebarChannelBadge: document.getElementById('sidebar-channel-badge'),
+
+            globalSearchInput: document.getElementById('global-search-input'),
+            clearGlobalSearchBtn: document.getElementById('clear-global-search'),
+            globalSearchBtn: document.getElementById('global-search-btn'),
+
+            categoryPillsContainer: document.getElementById('category-pills-container'),
+            activeFilterBanner: document.getElementById('active-filter-banner'),
+            activeFilterInfo: document.getElementById('active-filter-info'),
+            clearAllFiltersBtn: document.getElementById('clear-all-filters-btn'),
+
+            feedView: document.getElementById('feed-view'),
+            videoGrid: document.getElementById('video-grid'),
+            emptyFeedState: document.getElementById('empty-feed-state'),
+            loadMoreWrapper: document.getElementById('load-more-wrapper'),
+            loadMoreBtn: document.getElementById('load-more-btn'),
+
+            watchView: document.getElementById('watch-view'),
+            backToFeedBtn: document.getElementById('back-to-feed-btn'),
+            watchLayoutGrid: document.getElementById('watch-layout-grid'),
+            watchPrimaryCol: document.getElementById('watch-primary-col'),
+            watchSecondaryCol: document.getElementById('watch-secondary-col'),
+            upNextList: document.getElementById('up-next-list'),
+
+            canvas: document.getElementById('video-canvas'),
+            playerPlayBtn: document.getElementById('player-play-btn'),
+            playerNextBtn: document.getElementById('player-next-btn'),
+            playerMuteBtn: document.getElementById('player-mute-btn'),
+            playerVolumeSlider: document.getElementById('player-volume-slider'),
+            playerTheaterBtn: document.getElementById('player-theater-btn'),
+            playerFullscreenBtn: document.getElementById('player-fullscreen-btn'),
+            progressBarContainer: document.getElementById('progress-bar-container'),
+            progressBarFill: document.getElementById('progress-bar-fill'),
+            playerTimeDisplay: document.getElementById('player-time-display'),
+            playerCenterOverlay: document.getElementById('player-center-overlay'),
+            centerOverlayIcon: document.getElementById('center-overlay-icon')
+        };
+
+        /**
+         * 4. RENDER LEFT SIDEBAR (500 CHANNELS)
+         */
+        function renderSidebarChannels() {
+            const query = state.channelSidebarQuery.trim().toLowerCase();
+            const filtered = query 
+                ? CHANNELS.filter(ch => ch.name.toLowerCase().includes(query) || ch.category.toLowerCase().includes(query) || String(ch.number) === query)
+                : CHANNELS;
+
+            DOM.sidebarChannelBadge.textContent = filtered.length;
+            DOM.clearChannelSearchBtn.classList.toggle('hidden', query.length === 0);
+            DOM.resetChannelFilterBtn.classList.toggle('hidden', !state.selectedChannelId && query.length === 0);
+
+            if (filtered.length === 0) {
+                DOM.channelsContainer.innerHTML = `
+                    <div class="py-8 px-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                        No channels match "${escapeHtml(query)}"
+                    </div>
+                `;
+                return;
+            }
+
+            // Build HTML string efficiently for all 500 channels
+            const html = filtered.map(ch => {
+                const isActive = state.selectedChannelId === ch.id;
+                const activeClasses = isActive 
+                    ? 'bg-zinc-200 dark:bg-yt-darkHover font-semibold text-zinc-950 dark:text-white' 
+                    : 'hover:bg-zinc-100 dark:hover:bg-yt-darkSurface text-zinc-700 dark:text-zinc-300';
+
+                let statusIndicator = '';
+                if (ch.isLive) {
+                    statusIndicator = `<span title="Live Now" class="w-2 h-2 rounded-full bg-yt-red animate-live shrink-0"></span>`;
+                } else if (ch.hasNewVideo) {
+                    statusIndicator = `<span title="New Video" class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>`;
+                }
+
+                return `
+                    <button 
+                        onclick="selectChannel('${ch.id}')" 
+                        class="w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-xl text-left text-[13px] transition-colors group ${activeClasses}"
+                        title="${ch.name} (${ch.category})"
+                    >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 shadow-xs" style="background: ${ch.avatarBg}">
+                                ${ch.initials}
+                            </div>
+                            <span class="truncate">${ch.name}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">#${ch.number}</span>
+                            ${statusIndicator}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            DOM.channelsContainer.innerHTML = html;
+        }
+
+        /**
+         * 5. RENDER CATEGORY PILLS
+         */
+        function renderCategoryPills() {
+            DOM.categoryPillsContainer.innerHTML = CATEGORIES.map(cat => {
+                const isSelected = state.selectedCategory === cat;
+                const classes = isSelected
+                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-semibold shadow-xs'
+                    : 'bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:bg-yt-darkSurface dark:text-zinc-200 dark:hover:bg-yt-darkHover font-medium';
+
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')" 
+                        class="px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] whitespace-nowrap transition-colors shrink-0 ${classes}"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 6. SVG ARTWORK THUMBNAIL GENERATOR
+         */
+        function generateThumbnailSVG(video) {
+            const [c1, c2] = video.gradient;
+            let patternSvg = '';
+            if (video.patternType === 0) {
+                patternSvg = `
+                    <circle cx="82%" cy="28%" r="75" fill="white" fill-opacity="0.12"/>
+                    <circle cx="18%" cy="80%" r="110" fill="black" fill-opacity="0.18"/>
+                    <path d="M0 140 Q 90 90 180 140 T 360 140 L 360 200 L 0 200 Z" fill="white" fill-opacity="0.08"/>
+                `;
+            } else if (video.patternType === 1) {
+                patternSvg = `
+                    <circle cx="50%" cy="50%" r="55" stroke="white" stroke-opacity="0.22" stroke-width="2" fill="none"/>
+                    <circle cx="50%" cy="50%" r="90" stroke="white" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+                    <polygon points="165,85 165,115 192,100" fill="white" fill-opacity="0.85"/>
+                `;
+            } else if (video.patternType === 2) {
+                patternSvg = `
+                    <rect x="15%" y="35%" width="70%" height="30%" rx="8" fill="black" fill-opacity="0.22"/>
+                    <path d="M40 160 L120 70 L200 130 L290 45" stroke="white" stroke-opacity="0.28" stroke-width="4" fill="none" stroke-linecap="round"/>
+                `;
+            } else {
+                patternSvg = `
+                    <rect x="20" y="20" width="90" height="90" rx="16" transform="rotate(15 65 65)" fill="white" fill-opacity="0.1"/>
+                    <rect x="230" y="80" width="110" height="110" rx="20" transform="rotate(-12 285 135)" fill="black" fill-opacity="0.16"/>
+                `;
+            }
+
+            return `
+                <svg class="w-full h-full object-cover" viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <linearGradient id="grad-${video.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${c1}"/>
+                            <stop offset="100%" stop-color="${c2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="360" height="202" fill="url(#grad-${video.id})"/>
+                    ${patternSvg}
+                    <text x="16" y="30" fill="white" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="1">
+                        ${video.category.toUpperCase()}
+                    </text>
+                </svg>
+            `;
+        }
+
+        /**
+         * 7. RENDER MAIN VIDEO FEED
+         */
+        function getFilteredVideos() {
+            const q = state.globalSearchQuery.trim().toLowerCase();
+            return SHUFFLED_VIDEOS.filter(vid => {
+                const matchesChannel = !state.selectedChannelId || vid.channelId === state.selectedChannelId;
+                const matchesCategory = state.selectedCategory === "All" || vid.category === state.selectedCategory || (state.selectedCategory === "Live" && vid.isLive);
+                const matchesSearch = !q || vid.title.toLowerCase().includes(q) || vid.channelName.toLowerCase().includes(q) || vid.category.toLowerCase().includes(q);
+                return matchesChannel && matchesCategory && matchesSearch;
+            });
+        }
+
+        function renderVideoFeed() {
+            const filtered = getFilteredVideos();
+            updateActiveFilterBanner();
+
+            if (filtered.length === 0) {
+                DOM.videoGrid.innerHTML = '';
+                DOM.emptyFeedState.classList.remove('hidden');
+                DOM.loadMoreWrapper.classList.add('hidden');
+                return;
+            }
+
+            DOM.emptyFeedState.classList.add('hidden');
+            const slice = filtered.slice(0, state.visibleFeedCount);
+            DOM.loadMoreWrapper.classList.toggle('hidden', slice.length >= filtered.length);
+
+            DOM.videoGrid.innerHTML = slice.map(video => {
+                const badgeClass = video.isLive 
+                    ? 'bg-yt-red text-white font-bold tracking-wider flex items-center gap-1' 
+                    : 'bg-black/80 text-white font-semibold';
+
+                const liveDot = video.isLive ? `<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>` : '';
+
+                return `
+                    <article class="group flex flex-col cursor-pointer" onclick="openWatchView('${video.id}')">
+                        <!-- Thumbnail Container -->
+                        <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-200 dark:bg-yt-darkSurface mb-3 shadow-xs group-hover:rounded-none transition-all duration-200">
+                            ${generateThumbnailSVG(video)}
+                            <!-- Subtle Hover Play Overlay -->
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                                <div class="w-11 h-11 rounded-full bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-90 group-hover:scale-100 transition-all">
+                                    <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </div>
+                            </div>
+                            <!-- Duration / Live Badge -->
+                            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[11px] ${badgeClass}">
+                                ${liveDot}${video.duration}
+                            </span>
+                        </div>
+
+                        <!-- Metadata Row -->
+                        <div class="flex gap-3 items-start">
+                            <button 
+                                onclick="event.stopPropagation(); selectChannel('${video.channelId}')" 
+                                class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5 hover:ring-2 ring-red-500 transition-all" 
+                                style="background: ${video.channelAvatarBg}"
+                                title="Filter by ${video.channelName}"
+                            >
+                                ${video.channelInitials}
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-semibold text-sm sm:text-[15px] leading-snug line-clamp-2 text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                    ${video.title}
+                                </h3>
+                                <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400 space-y-0.5">
+                                    <p 
+                                        onclick="event.stopPropagation(); selectChannel('${video.channelId}')" 
+                                        class="hover:text-zinc-900 dark:hover:text-white inline-flex items-center gap-1 transition-colors"
+                                    >
+                                        <span>${video.channelName}</span>
+                                        <span class="text-[10px] px-1 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500">#${video.channelNumber}</span>
+                                    </p>
+                                    <p>${video.views} • ${video.uploadedAt}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function updateActiveFilterBanner() {
+            const hasChannel = Boolean(state.selectedChannelId);
+            const hasSearch = state.globalSearchQuery.trim().length > 0;
+
+            if (!hasChannel && !hasSearch) {
+                DOM.activeFilterBanner.classList.add('hidden');
+                return;
+            }
+
+            DOM.activeFilterBanner.classList.remove('hidden');
+            if (hasChannel) {
+                const ch = CHANNELS.find(c => c.id === state.selectedChannelId);
+                DOM.activeFilterInfo.innerHTML = `
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shadow" style="background: ${ch.avatarBg}">
+                        ${ch.initials}
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-sm sm:text-base">${ch.name}</h2>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-red-600/15 text-red-600 dark:text-red-400 font-semibold">Channel #${ch.number} of 500</span>
+                        </div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">${ch.handle} • ${ch.subscribers} • Category: ${ch.category}</p>
+                    </div>
+                `;
+            } else if (hasSearch) {
+                DOM.activeFilterInfo.innerHTML = `
+                    <div class="text-sm">
+                        Showing search results for <span class="font-bold text-red-600 dark:text-red-400">"${escapeHtml(state.globalSearchQuery)}"</span>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 8. WATCH VIEW & INTERACTIVE CANVAS VIDEO PLAYER
+         */
+        function openWatchView(videoId) {
+            const video = VIDEOS.find(v => v.id === videoId);
+            if (!video) return;
+
+            state.currentWatchVideo = video;
+            state.player.isPlaying = true;
+            state.player.progress = 0.05;
+
+            // Switch views
+            DOM.feedView.classList.add('hidden');
+            DOM.watchView.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Populate Watch Details
+            document.getElementById('watch-video-title').textContent = video.title;
+            document.getElementById('watch-channel-name').textContent = video.channelName;
+            document.getElementById('watch-channel-subs').textContent = video.channelSubs;
+            document.getElementById('watch-channel-rank').textContent = `Channel #${video.channelNumber} of 500 • ${video.category}`;
+            
+            const avatarEl = document.getElementById('watch-channel-avatar');
+            avatarEl.textContent = video.channelInitials;
+            avatarEl.style.background = video.channelAvatarBg;
+            avatarEl.onclick = () => { closeWatchView(); selectChannel(video.channelId); };
+            document.getElementById('watch-channel-name').onclick = () => { closeWatchView(); selectChannel(video.channelId); };
+            document.getElementById('watch-filter-channel-btn').onclick = () => { closeWatchView(); selectChannel(video.channelId); };
+
+            document.getElementById('watch-like-count').textContent = video.likes;
+            document.getElementById('watch-views-text').textContent = video.views;
+            document.getElementById('watch-date-text').textContent = video.uploadedAt;
+            document.getElementById('watch-category-tag').textContent = `#${video.category}`;
+            document.getElementById('watch-description-text').textContent = 
+                `Official broadcast from ${video.channelName} (Channel #${video.channelNumber} in the 500-Channel Directory). Explore in-depth storytelling, high-definition visuals, and curated insights on ${video.category}.`;
+
+            // Subscribe button state
+            const ch = CHANNELS.find(c => c.id === video.channelId);
+            updateSubscribeButtonUI(ch ? ch.subscribed : false);
+
+            // Render Comments & Up Next Sidebar
+            renderWatchComments(video);
+            renderUpNextSuggestions(video);
+
+            // Start Canvas Video Engine
+            updatePlayButtonUI();
+            startCanvasPlayerLoop();
+            lucide.createIcons();
+        }
+
+        function closeWatchView() {
+            DOM.watchView.classList.add('hidden');
+            DOM.feedView.classList.remove('hidden');
+            if (state.player.animFrameId) {
+                cancelAnimationFrame(state.player.animFrameId);
+                state.player.animFrameId = null;
+            }
+        }
+
+        function updateSubscribeButtonUI(isSubscribed) {
+            const btn = document.getElementById('watch-subscribe-btn');
+            if (isSubscribed) {
+                btn.textContent = 'Subscribed ✓';
+                btn.className = 'ml-2 px-4 py-2 rounded-full bg-zinc-200 text-zinc-900 dark:bg-yt-darkSurface dark:text-zinc-200 text-xs sm:text-sm font-semibold transition-all';
+            } else {
+                btn.textContent = 'Subscribe';
+                btn.className = 'ml-2 px-4 py-2 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black text-xs sm:text-sm font-semibold hover:opacity-90 transition-all';
+            }
+        }
+
+        function renderWatchComments(video) {
+            const list = document.getElementById('comments-list');
+            document.getElementById('comments-count-header').textContent = `${video.comments.length} Comments`;
+
+            list.innerHTML = video.comments.map(c => `
+                <div class="flex gap-3 items-start">
+                    <div class="w-8 h-8 rounded-full bg-zinc-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                        ${c.avatar}
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-semibold">${escapeHtml(c.author)}</span>
+                            <span class="text-zinc-500">${c.time}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200">${escapeHtml(c.text)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderUpNextSuggestions(currentVideo) {
+            // Mix videos from the same category & channel with diverse picks from the 500 channels
+            const suggestions = SHUFFLED_VIDEOS
+                .filter(v => v.id !== currentVideo.id)
+                .sort((a, b) => (a.category === currentVideo.category ? -1 : 1))
+                .slice(0, 14);
+
+            DOM.upNextList.innerHTML = suggestions.map(vid => `
+                <div onclick="openWatchView('${vid.id}')" class="flex gap-2.5 cursor-pointer group">
+                    <div class="relative w-40 aspect-video rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+                        ${generateThumbnailSVG(vid)}
+                        <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 text-white text-[10px] font-semibold">
+                            ${vid.duration}
+                        </span>
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <h4 class="font-semibold text-xs sm:text-[13px] leading-snug line-clamp-2 group-hover:text-blue-500 transition-colors">
+                            ${vid.title}
+                        </h4>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">${vid.channelName}</p>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400">${vid.views}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 9. CUSTOM HTML5 CANVAS ANIMATED VIDEO PLAYER ENGINE
+         */
+        function startCanvasPlayerLoop() {
+            if (state.player.animFrameId) {
+                cancelAnimationFrame(state.player.animFrameId);
+            }
+
+            const canvas = DOM.canvas;
+            const ctx = canvas.getContext('2d');
+
+            function renderFrame() {
+                const video = state.currentWatchVideo;
+                if (!video) return;
+
+                // Match canvas resolution dynamically to display size
+                const rect = canvas.getBoundingClientRect();
+                if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                    canvas.width = Math.max(320, Math.floor(rect.width));
+                    canvas.height = Math.max(180, Math.floor(rect.height));
+                }
+
+                const w = canvas.width;
+                const h = canvas.height;
+
+                if (state.player.isPlaying) {
+                    state.player.tick += 0.03;
+                    state.player.progress += 0.00045;
+                    if (state.player.progress >= 1) {
+                        state.player.progress = 0;
+                    }
+                    updateProgressUI();
+                }
+
+                const t = state.player.tick;
+
+                // Rich Dynamic Gradient Background
+                const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+                bgGrad.addColorStop(0, video.gradient[0]);
+                bgGrad.addColorStop(1, video.gradient[1]);
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Dark vignette overlay for cinematic contrast
+                const radGrad = ctx.createRadialGradient(w / 2, h / 2, w * 0.1, w / 2, h / 2, w * 0.7);
+                radGrad.addColorStop(0, 'rgba(0,0,0,0.15)');
+                radGrad.addColorStop(1, 'rgba(0,0,0,0.65)');
+                ctx.fillStyle = radGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Animated Audio/Visual Telemetry Waves
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.lineWidth = 2.5;
+                for (let layer = 0; layer < 3; layer++) {
+                    ctx.beginPath();
+                    for (let x = 0; x <= w; x += 12) {
+                        const amp = (state.player.isPlaying ? 26 : 6) * (1 - layer * 0.25);
+                        const y = h * 0.62 + Math.sin(x * 0.012 + t * (1.5 + layer * 0.4) + layer) * amp;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Center Motion Emblem & Channel Watermark
+                ctx.save();
+                const pulse = state.player.isPlaying ? Math.sin(t * 2.5) * 5 : 0;
+                ctx.beginPath();
+                ctx.arc(w / 2, h * 0.42, 42 + pulse, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 18px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(video.channelName.toUpperCase(), w / 2, h * 0.42 + 6);
+
+                ctx.font = '500 13px Inter, sans-serif';
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.fillText(`CH #${video.channelNumber} • ${video.category} Broadcast`, w / 2, h * 0.42 + 28);
+                ctx.restore();
+
+                state.player.animFrameId = requestAnimationFrame(renderFrame);
+            }
+
+            state.player.animFrameId = requestAnimationFrame(renderFrame);
+        }
+
+        function updateProgressUI() {
+            const video = state.currentWatchVideo;
+            if (!video) return;
+            const pct = Math.min(100, Math.max(0, state.player.progress * 100));
+            DOM.progressBarFill.style.width = `${pct}%`;
+
+            if (video.isLive) {
+                DOM.playerTimeDisplay.textContent = 'LIVE STREAM';
+            } else {
+                const currentSec = Math.floor(video.durationSeconds * state.player.progress);
+                DOM.playerTimeDisplay.textContent = `${formatTime(currentSec)} / ${video.duration}`;
+            }
+        }
+
+        function formatTime(totalSeconds) {
+            const m = Math.floor(totalSeconds / 60);
+            const s = String(totalSeconds % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function togglePlayPause() {
+            state.player.isPlaying = !state.player.isPlaying;
+            updatePlayButtonUI();
+            flashCenterOverlay(state.player.isPlaying ? 'play' : 'pause');
+        }
+
+        function updatePlayButtonUI() {
+            DOM.playerPlayBtn.innerHTML = state.player.isPlaying
+                ? `<i data-lucide="pause" class="w-5 h-5 fill-current"></i>`
+                : `<i data-lucide="play" class="w-5 h-5 fill-current"></i>`;
+            lucide.createIcons();
+        }
+
+        function flashCenterOverlay(iconName) {
+            DOM.centerOverlayIcon.setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+            DOM.playerCenterOverlay.classList.remove('opacity-0');
+            setTimeout(() => {
+                DOM.playerCenterOverlay.classList.add('opacity-0');
+            }, 450);
+        }
+
+        /**
+         * 10. INTERACTION HANDLERS & NAVIGATION
+         */
+        function selectChannel(channelId) {
+            state.selectedChannelId = (state.selectedChannelId === channelId) ? null : channelId;
+            state.visibleFeedCount = 24;
+            closeWatchView();
+            renderSidebarChannels();
+            renderVideoFeed();
+
+            // Close mobile drawer if open
+            if (window.innerWidth < 1024) {
+                toggleMobileSidebar(false);
+            }
+        }
+
+        function selectCategory(category) {
+            state.selectedCategory = category;
+            state.visibleFeedCount = 24;
+            closeWatchView();
+            renderCategoryPills();
+            renderVideoFeed();
+        }
+
+        function resetAllFilters() {
+            state.selectedCategory = "All";
+            state.selectedChannelId = null;
+            state.globalSearchQuery = "";
+            state.channelSidebarQuery = "";
+            state.visibleFeedCount = 24;
+
+            DOM.globalSearchInput.value = "";
+            DOM.channelSearchInput.value = "";
+            DOM.clearGlobalSearchBtn.classList.add('hidden');
+            DOM.clearChannelSearchBtn.classList.add('hidden');
+
+            closeWatchView();
+            renderSidebarChannels();
+            renderCategoryPills();
+            renderVideoFeed();
+        }
+
+        function toggleMobileSidebar(forceState) {
+            const isOpen = !DOM.sidebar.classList.contains('-translate-x-full');
+            const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+            if (nextState) {
+                DOM.sidebar.classList.remove('-translate-x-full');
+                DOM.sidebarBackdrop.classList.remove('hidden');
+            } else {
+                DOM.sidebar.classList.add('-translate-x-full');
+                DOM.sidebarBackdrop.classList.add('hidden');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        /**
+         * 11. EVENT LISTENERS & BOOTSTRAP
+         */
+        function initEventListeners() {
+            // Sidebar toggle (Mobile drawer / Desktop collapse)
+            DOM.sidebarToggleBtn.addEventListener('click', () => {
+                if (window.innerWidth < 1024) {
+                    toggleMobileSidebar();
+                } else {
+                    DOM.sidebar.classList.toggle('lg:translate-x-0');
+                    document.getElementById('main-wrapper').classList.toggle('lg:pl-64');
+                }
+            });
+            DOM.sidebarBackdrop.addEventListener('click', () => toggleMobileSidebar(false));
+
+            // Logo Home Reset
+            document.getElementById('logo-home-btn').addEventListener('click', resetAllFilters);
+
+            // Main Sidebar Nav Buttons
+            document.querySelectorAll('.nav-main-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nav = btn.dataset.nav;
+                    if (nav === 'home') resetAllFilters();
+                    else if (nav === 'shorts') selectCategory('Live');
+                    else if (nav === 'subscriptions') {
+                        DOM.channelSearchInput.focus();
+                        showToast('Browse or filter all 500 channels in the left sidebar!');
+                    }
+                });
+            });
+
+            // Left Sidebar 500-Channel Instant Filter
+            DOM.channelSearchInput.addEventListener('input', (e) => {
+                state.channelSidebarQuery = e.target.value;
+                renderSidebarChannels();
+            });
+            DOM.clearChannelSearchBtn.addEventListener('click', () => {
+                state.channelSidebarQuery = '';
+                DOM.channelSearchInput.value = '';
+                renderSidebarChannels();
+            });
+            DOM.resetChannelFilterBtn.addEventListener('click', resetAllFilters);
+
+            // Global Search Bar
+            DOM.globalSearchInput.addEventListener('input', (e) => {
+                state.globalSearchQuery = e.target.value;
+                DOM.clearGlobalSearchBtn.classList.toggle('hidden', state.globalSearchQuery.length === 0);
+                if (!DOM.watchView.classList.contains('hidden')) closeWatchView();
+                renderVideoFeed();
+            });
+            DOM.clearGlobalSearchBtn.addEventListener('click', () => {
+                state.globalSearchQuery = '';
+                DOM.globalSearchInput.value = '';
+                DOM.clearGlobalSearchBtn.classList.add('hidden');
+                renderVideoFeed();
+            });
+            DOM.globalSearchBtn.addEventListener('click', () => {
+                if (!DOM.watchView.classList.contains('hidden')) closeWatchView();
+                renderVideoFeed();
+            });
+            DOM.clearAllFiltersBtn.addEventListener('click', resetAllFilters);
+
+            // Load More Button
+            DOM.loadMoreBtn.addEventListener('click', () => {
+                state.visibleFeedCount += 24;
+                renderVideoFeed();
+            });
+
+            // Dark / Light Theme Toggle
+            document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                showToast(`Switched to ${isDark ? 'Dark' : 'Light'} Mode`);
+            });
+
+            // Top Navbar Action Buttons
+            document.getElementById('voice-search-btn').addEventListener('click', () => {
+                showToast('Voice search ready — try typing a channel name or topic!');
+                DOM.globalSearchInput.focus();
+            });
+            document.getElementById('create-video-btn').addEventListener('click', () => {
+                showToast('Studio Creator modal ready for uploads.');
+            });
+            document.getElementById('notifications-btn').addEventListener('click', () => {
+                showToast('12 new uploads across your 500 subscribed channels!');
+            });
+
+            // Watch View Controls
+            DOM.backToFeedBtn.addEventListener('click', closeWatchView);
+            DOM.canvas.addEventListener('click', togglePlayPause);
+            DOM.playerPlayBtn.addEventListener('click', togglePlayPause);
+
+            DOM.playerNextBtn.addEventListener('click', () => {
+                if (!state.currentWatchVideo) return;
+                const idx = SHUFFLED_VIDEOS.findIndex(v => v.id === state.currentWatchVideo.id);
+                const nextVid = SHUFFLED_VIDEOS[(idx + 1) % SHUFFLED_VIDEOS.length];
+                openWatchView(nextVid.id);
+            });
+
+            DOM.progressBarContainer.addEventListener('click', (e) => {
+                const rect = DOM.progressBarContainer.getBoundingClientRect();
+                const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                state.player.progress = ratio;
+                updateProgressUI();
+            });
+
+            DOM.playerMuteBtn.addEventListener('click', () => {
+                state.player.isMuted = !state.player.isMuted;
+                DOM.playerVolumeSlider.value = state.player.isMuted ? 0 : state.player.volume * 100;
+                showToast(state.player.isMuted ? 'Audio Muted' : 'Audio Unmuted');
+            });
+
+            DOM.playerVolumeSlider.addEventListener('input', (e) => {
+                state.player.volume = e.target.value / 100;
+                state.player.isMuted = state.player.volume === 0;
+            });
+
+            DOM.playerTheaterBtn.addEventListener('click', () => {
+                state.isTheaterMode = !state.isTheaterMode;
+                DOM.watchPrimaryCol.classList.toggle('lg:col-span-8', !state.isTheaterMode);
+                DOM.watchPrimaryCol.classList.toggle('lg:col-span-12', state.isTheaterMode);
+                DOM.watchSecondaryCol.classList.toggle('lg:col-span-4', !state.isTheaterMode);
+                DOM.watchSecondaryCol.classList.toggle('lg:col-span-12', state.isTheaterMode);
+            });
+
+            DOM.playerFullscreenBtn.addEventListener('click', () => {
+                const container = document.getElementById('player-container');
+                if (!document.fullscreenElement) {
+                    container.requestFullscreen().catch(() => showToast('Fullscreen toggled'));
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+
+            // Watch Subscribe, Like, Share, Comment
+            document.getElementById('watch-subscribe-btn').addEventListener('click', () => {
+                if (!state.currentWatchVideo) return;
+                const ch = CHANNELS.find(c => c.id === state.currentWatchVideo.channelId);
+                if (ch) {
+                    ch.subscribed = !ch.subscribed;
+                    updateSubscribeButtonUI(ch.subscribed);
+                    showToast(ch.subscribed ? `Subscribed to ${ch.name}` : `Unsubscribed from ${ch.name}`);
+                }
+            });
+
+            document.getElementById('watch-like-btn').addEventListener('click', () => {
+                showToast('Added to Liked Videos');
+            });
+
+            document.getElementById('watch-share-btn').addEventListener('click', () => {
+                const tempInput = document.createElement('input');
+                tempInput.value = window.location.href;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('Video link copied to clipboard!');
+            });
+
+            document.getElementById('add-comment-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('new-comment-input');
+                const text = input.value.trim();
+                if (!text || !state.currentWatchVideo) return;
+
+                state.currentWatchVideo.comments.unshift({
+                    author: "You (YT Viewer)",
+                    avatar: "YT",
+                    time: "Just now",
+                    text
+                });
+                input.value = '';
+                renderWatchComments(state.currentWatchVideo);
+                showToast('Comment posted!');
+            });
+
+            // Keyboard Spacebar Shortcut for Video Player
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !DOM.watchView.classList.contains('hidden') && document.activeElement.tagName !== 'INPUT') {
+                    e.preventDefault();
+                    togglePlayPause();
+                }
+            });
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSidebarChannels();
+            renderCategoryPills();
+            renderVideoFeed();
+            initEventListeners();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
